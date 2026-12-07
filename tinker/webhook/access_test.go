@@ -59,3 +59,14 @@ func TestPaymentRefundEvent(t *testing.T) {
 		t.Fatalf("refund fields wrong: %+v", d)
 	}
 }
+
+func TestManagedPaymentEvent(t *testing.T) {
+	event, err := NewHandler().Handle([]byte(`{"id":"e","type":"payment.updated","source":"payment","data":{"payment_id":"p9","subscription_id":"s1","external_customer_id":"c1","amount":10,"currency":"USD","status":"success"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := event.PaymentData()
+	if d.ID != "p9" || *d.SubscriptionID != "s1" || *d.ExternalCustomerID != "c1" {
+		t.Fatalf("managed payment fields wrong: %+v", d)
+	}
+}

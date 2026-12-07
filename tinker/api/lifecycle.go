@@ -12,14 +12,21 @@ import (
 
 func paymentPath(id string) string { return "merchant/payment/" + url.PathEscape(id) }
 
+func idempotencyHeaders(key string) (map[string]string, error) {
+	key = strings.TrimSpace(key)
+	if len(key) < 1 || len(key) > 255 {
+		return nil, fmt.Errorf("Idempotency-Key must contain 1 to 255 UTF-8 bytes")
+	}
+	return map[string]string{"Idempotency-Key": key}, nil
+}
+
 func lifecycleRequest[T any](manager *BaseManager, method, path string, payload interface{}, key string) (*T, error) {
 	var headers map[string]string
 	if method == "POST" {
-		key = strings.TrimSpace(key)
-		if len(key) < 1 || len(key) > 255 {
-			return nil, fmt.Errorf("Idempotency-Key must contain 1 to 255 UTF-8 bytes")
+		var err error
+		if headers, err = idempotencyHeaders(key); err != nil {
+			return nil, err
 		}
-		headers = map[string]string{"Idempotency-Key": key}
 	}
 	var data map[string]interface{}
 	if payload != nil {

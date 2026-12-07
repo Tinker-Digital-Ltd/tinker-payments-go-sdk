@@ -15,8 +15,10 @@ type PaymentEventDataDto struct {
 	CreatedAt *string
 	PaidAt    *string
 
-	RefundedAmount *float64
-	Refund         *PaymentEventRefund
+	SubscriptionID     *string
+	ExternalCustomerID *string
+	RefundedAmount     *float64
+	Refund             *PaymentEventRefund
 }
 
 type PaymentEventRefund struct {
@@ -31,8 +33,10 @@ type PaymentEventRefund struct {
 func NewPaymentEventDataDto(data map[string]interface{}) *PaymentEventDataDto {
 	dto := &PaymentEventDataDto{}
 
-	if id, ok := data["id"].(string); ok {
+	if id, ok := data["id"].(string); ok && id != "" {
 		dto.ID = id
+	} else if paymentID, ok := data["payment_id"].(string); ok {
+		dto.ID = paymentID
 	}
 
 	statusValue := "pending"
@@ -68,6 +72,9 @@ func NewPaymentEventDataDto(data map[string]interface{}) *PaymentEventDataDto {
 	if paidAt, ok := data["paid_at"].(string); ok {
 		dto.PaidAt = &paidAt
 	}
+
+	dto.SubscriptionID = optionalString(data, "subscription_id")
+	dto.ExternalCustomerID = optionalString(data, "external_customer_id")
 
 	if refunded, ok := data["refunded_amount"].(float64); ok {
 		dto.RefundedAmount = &refunded
@@ -105,6 +112,15 @@ func (dto *PaymentEventDataDto) ToMap() map[string]interface{} {
 	}
 	if dto.PaidAt != nil {
 		result["paid_at"] = *dto.PaidAt
+	}
+	if dto.RefundedAmount != nil {
+		result["refunded_amount"] = *dto.RefundedAmount
+	}
+	if dto.SubscriptionID != nil {
+		result["subscription_id"] = *dto.SubscriptionID
+	}
+	if dto.ExternalCustomerID != nil {
+		result["external_customer_id"] = *dto.ExternalCustomerID
 	}
 	return result
 }

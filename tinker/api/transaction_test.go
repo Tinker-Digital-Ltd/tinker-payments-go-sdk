@@ -67,3 +67,34 @@ func (m *mockHttpClient) Post(url string, headers map[string]string, body []byte
 	}
 	return http.NewResponse(200, []byte(responseBody), nil), nil
 }
+
+type headerClient struct {
+	mockHttpClient
+	headers map[string]string
+}
+
+func (c *headerClient) Post(url string, headers map[string]string, body []byte) (*http.Response, error) {
+	if !strings.Contains(url, "/auth/token") {
+		c.headers = headers
+	}
+	return c.mockHttpClient.Post(url, headers, body)
+}
+
+func TestTransactionManager_InitiateIdempotencyKey(t *testing.T) {
+	cfg := config.NewConfiguration("public-key", "secret-key")
+	client := &headerClient{}
+	manager := NewTransactionManager(cfg, client, auth.NewManager(cfg, client))
+	request := &dto.InitiatePaymentRequestDto{Amount: 1, Currency: "KES", Gateway: types.MPESA, MerchantReference: "m", ReturnURL: "https://example.com/r"}
+	if _, err := manager.Initiate(request, " key-1 "); err != nil || client.headers["Idempotency-Key"] != "key-1" {
+		t.Fatalf("key not sent: %v %v", err, client.headers)
+	}
+	if _, err := manager.Initiate(request); err != nil {
+		t.Fatal(err)
+	}
+	if _, sent := client.headers["Idempotency-Key"]; sent {
+		t.Fatal("no key must send no header")
+	}
+	if _, err := manager.Initiate(request, " "); err == nil {
+		t.Fatal("blank key must be rejected")
+	}
+}

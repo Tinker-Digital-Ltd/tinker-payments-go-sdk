@@ -20,9 +20,15 @@ func NewTransactionManager(cfg *config.Configuration, httpClient http.Client, au
 	}
 }
 
-func (tm *TransactionManager) Initiate(request *dto.InitiatePaymentRequestDto) (*model.Transaction, error) {
-	payload := request.ToMap()
-	response, err := tm.request("POST", config.PAYMENT_INITIATE_PATH, payload)
+func (tm *TransactionManager) Initiate(request *dto.InitiatePaymentRequestDto, key ...string) (*model.Transaction, error) {
+	var headers map[string]string
+	if len(key) > 0 {
+		var err error
+		if headers, err = idempotencyHeaders(key[0]); err != nil {
+			return nil, err
+		}
+	}
+	response, err := tm.requestWithHeaders("POST", config.PAYMENT_INITIATE_PATH, request.ToMap(), headers)
 	if err != nil {
 		return nil, err
 	}

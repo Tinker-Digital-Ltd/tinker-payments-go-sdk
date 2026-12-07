@@ -74,6 +74,7 @@ type RefundCapability struct {
 	MaxAmount         float64  `json:"max_amount"`
 	ReviewRequired    bool     `json:"review_required"`
 	Execution         string   `json:"execution"`
+	PartialExecution  string   `json:"partial_execution,omitempty"`
 	UnavailableReason *string  `json:"unavailable_reason,omitempty"`
 }
 
@@ -91,14 +92,18 @@ type RefundResult struct {
 }
 
 type PaymentDetail struct {
-	ID               string            `json:"id"`
-	Status           string            `json:"status"`
-	Amount           float64           `json:"amount"`
-	Currency         string            `json:"currency"`
-	Country          string            `json:"country,omitempty"`
-	RefundableAmount *float64          `json:"refundable_amount,omitempty"`
-	RefundCapability *RefundCapability `json:"refund_capability,omitempty"`
-	Refunds          []Refund          `json:"refunds,omitempty"`
+	ID                string            `json:"id"`
+	Gateway           string            `json:"gateway,omitempty"`
+	PaymentReference  string            `json:"payment_reference,omitempty"`
+	MerchantReference string            `json:"merchant_reference,omitempty"`
+	Status            string            `json:"status"`
+	Amount            float64           `json:"amount"`
+	RefundedAmount    float64           `json:"refunded_amount,omitempty"`
+	Currency          string            `json:"currency"`
+	Country           string            `json:"country,omitempty"`
+	RefundableAmount  *float64          `json:"refundable_amount,omitempty"`
+	RefundCapability  *RefundCapability `json:"refund_capability,omitempty"`
+	Refunds           []Refund          `json:"refunds,omitempty"`
 }
 
 type PayoutMethod struct {
