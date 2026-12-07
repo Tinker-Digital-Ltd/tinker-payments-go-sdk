@@ -95,3 +95,19 @@ func TestSubscriptionManager_ListInvoices(t *testing.T) {
 		t.Fatalf("unexpected request %s %v", client.url, err)
 	}
 }
+
+func TestSubscriptionManager_CancelEscapesID(t *testing.T) {
+	manager, client := newPlanManager()
+	if _, err := manager.Cancel("a/b"); err != nil || !strings.HasSuffix(client.url, "/merchant/subscriptions/a%2Fb/cancel") {
+		t.Fatalf("unexpected request %s %v", client.url, err)
+	}
+}
+
+func TestSubscriptionManager_CreateSendsReturnURL(t *testing.T) {
+	manager, client := newPlanManager()
+	returnURL := "https://example.com/r"
+	_, err := manager.Create(&dto.CreateSubscriptionRequestDto{PlanID: "p", Gateway: "paystack", Customer: &dto.SubscriptionCustomerDto{ExternalCustomerID: "c", Name: "n"}, ReturnURL: &returnURL})
+	if err != nil || client.body["return_url"] != returnURL {
+		t.Fatalf("return_url missing: %v %v", err, client.body)
+	}
+}

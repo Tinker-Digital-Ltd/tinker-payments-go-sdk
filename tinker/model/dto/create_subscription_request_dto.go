@@ -7,6 +7,7 @@ type CreateSubscriptionRequestDto struct {
 	PaymentMethodID *string
 	BillingPeriod   *string
 	Country         *string
+	ReturnURL       *string
 }
 
 func (dto *CreateSubscriptionRequestDto) ToMap() map[string]interface{} {
@@ -23,6 +24,9 @@ func (dto *CreateSubscriptionRequestDto) ToMap() map[string]interface{} {
 	}
 	if dto.Country != nil {
 		m["country"] = *dto.Country
+	}
+	if dto.ReturnURL != nil {
+		m["return_url"] = *dto.ReturnURL
 	}
 	return m
 }

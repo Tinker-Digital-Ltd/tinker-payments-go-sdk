@@ -19,6 +19,7 @@ type ManagedCheckout struct {
 	IdempotencyKey     string     `json:"idempotency_key"`
 	TrialDays          int        `json:"trial_days,omitempty"`
 	TrialEnd           *time.Time `json:"trial_end,omitempty"`
+	Entitlements       []string   `json:"entitlements,omitempty"`
 }
 
 func (sm *SubscriptionManager) Checkout(in ManagedCheckout) (map[string]interface{}, error) {
@@ -28,6 +29,9 @@ func (sm *SubscriptionManager) Checkout(in ManagedCheckout) (map[string]interfac
 	}
 	if in.TrialEnd != nil {
 		body["trial_end"] = in.TrialEnd.Unix()
+	}
+	if len(in.Entitlements) > 0 {
+		body["entitlements"] = in.Entitlements
 	}
 	return sm.request("POST", "merchant/billing/checkout", body)
 }

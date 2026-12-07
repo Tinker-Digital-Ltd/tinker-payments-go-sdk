@@ -41,6 +41,13 @@ func TestManagedBillingExactAnnualAndSeatCommands(t *testing.T) {
 	if _, sent := c.payload["trial_days"]; sent {
 		t.Fatal("checkout without a trial must not send trial_days")
 	}
+	if _, sent := c.payload["entitlements"]; sent {
+		t.Fatal("checkout without entitlements must not send entitlements")
+	}
+	_, e = s.Checkout(ManagedCheckout{ExternalCustomerID: "workspace", UnitAmount: 1, Quantity: 1, Interval: "month", Currency: "EUR", IdempotencyKey: "entitlement-key", Entitlements: []string{"pro"}})
+	if e != nil || c.payload["entitlements"].([]interface{})[0] != "pro" {
+		t.Fatalf("entitlements not sent: %v %#v", e, c.payload)
+	}
 	if _, sent := c.payload["trial_end"]; sent {
 		t.Fatal("checkout without a trial end must not send trial_end")
 	}

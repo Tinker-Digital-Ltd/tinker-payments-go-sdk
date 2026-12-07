@@ -128,6 +128,8 @@ func createEventData(data map[string]interface{}, source string, eventType strin
 	switch source {
 	case "customer":
 		return webhookDto.NewCustomerEventData(data), nil
+	case "dispute":
+		return webhookDto.NewDisputeEventData(data), nil
 	case "onboarding":
 		return webhookDto.NewOnboardingEventDataDto(data), nil
 	case "payment":
@@ -157,6 +159,12 @@ func (e *Event) RefundData() *webhookDto.ResourceLifecycleEventData[model.Refund
 }
 func (e *Event) WithdrawalData() *webhookDto.ResourceLifecycleEventData[model.Payout] {
 	data, _ := e.Data.(*webhookDto.ResourceLifecycleEventData[model.Payout])
+	return data
+}
+
+func (e *Event) IsDisputeEvent() bool { return e.Source == "dispute" }
+func (e *Event) DisputeData() *webhookDto.DisputeEventData {
+	data, _ := e.Data.(*webhookDto.DisputeEventData)
 	return data
 }
 

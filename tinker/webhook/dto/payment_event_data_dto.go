@@ -14,6 +14,18 @@ type PaymentEventDataDto struct {
 	Country   *string
 	CreatedAt *string
 	PaidAt    *string
+
+	RefundedAmount *float64
+	Refund         *PaymentEventRefund
+}
+
+type PaymentEventRefund struct {
+	ID             string
+	Amount         float64
+	Currency       string
+	Reason         string
+	Status         string
+	FailureMessage *string
 }
 
 func NewPaymentEventDataDto(data map[string]interface{}) *PaymentEventDataDto {
@@ -57,7 +69,21 @@ func NewPaymentEventDataDto(data map[string]interface{}) *PaymentEventDataDto {
 		dto.PaidAt = &paidAt
 	}
 
+	if refunded, ok := data["refunded_amount"].(float64); ok {
+		dto.RefundedAmount = &refunded
+	}
+
+	if refund, ok := data["refund"].(map[string]interface{}); ok {
+		dto.Refund = &PaymentEventRefund{Reason: stringOrEmpty(refund, "reason"), Status: stringOrEmpty(refund, "status"), ID: stringOrEmpty(refund, "id"), Currency: stringOrEmpty(refund, "currency"), FailureMessage: optionalString(refund, "failure_message")}
+		dto.Refund.Amount, _ = refund["amount"].(float64)
+	}
+
 	return dto
+}
+
+func stringOrEmpty(data map[string]interface{}, key string) string {
+	value, _ := data[key].(string)
+	return value
 }
 
 func (dto *PaymentEventDataDto) ToMap() map[string]interface{} {

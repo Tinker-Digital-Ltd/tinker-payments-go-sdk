@@ -45,11 +45,11 @@ func (sm *SubscriptionManager) List(planID, externalCustomerID string) ([]map[st
 }
 
 func (sm *SubscriptionManager) Cancel(subscriptionID string) (map[string]interface{}, error) {
-	return sm.request("POST", config.SUBSCRIPTION_BASE_PATH+"/"+subscriptionID+"/cancel", nil)
+	return sm.request("POST", config.SUBSCRIPTION_BASE_PATH+"/"+url.PathEscape(subscriptionID)+"/cancel", nil)
 }
 
 func (sm *SubscriptionManager) Uncancel(subscriptionID string) (map[string]interface{}, error) {
-	return sm.request("POST", config.SUBSCRIPTION_BASE_PATH+"/"+subscriptionID+"/uncancel", nil)
+	return sm.request("POST", config.SUBSCRIPTION_BASE_PATH+"/"+url.PathEscape(subscriptionID)+"/uncancel", nil)
 }
 
 func (sm *SubscriptionManager) UpdatePlan(planID string, request *dto.CreateSubscriptionPlanRequestDto) (map[string]interface{}, error) {
