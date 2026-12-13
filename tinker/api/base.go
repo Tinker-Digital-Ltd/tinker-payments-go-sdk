@@ -130,9 +130,9 @@ func (bm *BaseManager) apiError(resp *http.Response, result map[string]interface
 
 func featureNotSupported(e *errors.ApiException) error {
 	out := &errors.FeatureNotSupportedException{ApiException: e}
-	out.Gateway, _ = e.Details["gateway"].(string)
-	out.Feature, _ = e.Details["feature"].(string)
-	alternatives, _ := e.Details["alternatives"].([]interface{})
+	out.Gateway, _ = e.ErrorDetails["gateway"].(string)
+	out.Feature, _ = e.ErrorDetails["feature"].(string)
+	alternatives, _ := e.ErrorDetails["alternatives"].([]interface{})
 	for _, item := range alternatives {
 		if name, ok := item.(string); ok {
 			out.Alternatives = append(out.Alternatives, name)

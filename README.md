@@ -324,8 +324,8 @@ result, err := client.Transactions().CancelCheckout(unpaidPaymentID, model.Cance
 	Reason: "Customer left checkout",
 }, "cancel-order-42")
 if err != nil {
-	// *errors.ApiException retains HTTPStatus, ErrorCode and Details,
-	// including Details["request_id"] for persisted rejection history.
+	// *errors.ApiException retains HTTPStatus, ErrorCode and ErrorDetails,
+	// including ErrorDetails["request_id"] for persisted rejection history.
 	return err
 }
 current, err := client.Transactions().GetCancellation(unpaidPaymentID, result.Cancellation.ID)
@@ -361,7 +361,7 @@ After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with
 
 ## Errors and response metadata
 
-Use standard-library `errors.As` with `*tinker/errors.ApiException` to inspect `HTTPStatus`, `ErrorCode`, `ProviderCode`, `RequestID`, `RetryAfter`, `Outcome` and the API `error.details` in `Details`. Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `Outcome == "not_applied"` confirms no mutation.
+Use standard-library `errors.As` with `*tinker/errors.ApiException` to inspect `HTTPStatus`, `ErrorCode`, `ProviderCode`, `RequestID`, `RetryAfter`, `Outcome` and the API `error.details` in `ErrorDetails` (`Details`, the whole body, is deprecated). Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `Outcome == "not_applied"` confirms no mutation.
 
 A rejected token request is an `*errors.AuthenticationException` that also matches `*errors.ApiException`.
 

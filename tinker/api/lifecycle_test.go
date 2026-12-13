@@ -160,7 +160,7 @@ func TestLifecycleStructuredErrors(t *testing.T) {
 		tx := NewTransactionManager(cfg, client, auth.NewManager(cfg, client))
 		_, err := tx.CancelCheckout("payment", model.CancellationRequest{Reason: "stop"}, "key")
 		failure, ok := err.(*apierrors.ApiException)
-		if !ok || failure.HTTPStatus != row.Status || !reflect.DeepEqual(failure.Details, row.Response["error"].(map[string]interface{})["details"]) {
+		if !ok || failure.HTTPStatus != row.Status || !reflect.DeepEqual(failure.Details, row.Response) || !reflect.DeepEqual(failure.ErrorDetails, row.Response["error"].(map[string]interface{})["details"]) {
 			t.Fatalf("lost error details: %#v", err)
 		}
 	}
