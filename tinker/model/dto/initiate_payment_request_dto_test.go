@@ -115,3 +115,9 @@ func TestInitiatePaymentRequestDto_ToMap_CountryAndCustomerName(t *testing.T) {
 		t.Error("country should be omitted")
 	}
 }
+
+func TestInitiatePaymentRequestDto_ToMap_OmitsEmptyGateway(t *testing.T) {
+	if _, ok := (&InitiatePaymentRequestDto{}).ToMap()["gateway"]; ok {
+		t.Fatal("empty gateway must be omitted")
+	}
+}

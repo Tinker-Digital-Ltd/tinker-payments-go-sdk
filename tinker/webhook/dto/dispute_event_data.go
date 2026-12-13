@@ -6,6 +6,7 @@ type DisputeEventData struct {
 	OccurredAt           *string
 	DeadlineAt           *string
 	AmountMinor          *int64
+	AmountExponent       *int64
 	Currency             *string
 	SubmissionID         *string
 	SubmissionType       *string
@@ -16,6 +17,8 @@ func NewDisputeEventData(data map[string]interface{}) *DisputeEventData {
 	out := &DisputeEventData{
 		OccurredAt:       optionalString(data, "occurred_at"),
 		DeadlineAt:       optionalString(data, "deadline_at"),
+		AmountMinor:      optionalInt(data, "amount_minor"),
+		AmountExponent:   optionalInt(data, "amount_exponent"),
 		Currency:         optionalString(data, "currency"),
 		SubmissionID:     optionalString(data, "submission_id"),
 		SubmissionType:   optionalString(data, "submission_type"),
@@ -23,9 +26,5 @@ func NewDisputeEventData(data map[string]interface{}) *DisputeEventData {
 	}
 	out.DisputeCaseID, _ = data["dispute_case_id"].(string)
 	out.NormalizedCaseStatus, _ = data["normalized_case_status"].(string)
-	if amount, ok := data["amount_minor"].(float64); ok {
-		minor := int64(amount)
-		out.AmountMinor = &minor
-	}
 	return out
 }

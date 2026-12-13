@@ -67,16 +67,16 @@ func (m *Manager) fetchToken() (string, error) {
 	}
 
 	result, err := resp.JSON()
+	if resp.StatusCode >= 400 {
+		message := m.extractErrorMessage(result)
+		return "", errors.NewAuthenticationException(message, 0, errors.NewResponseException(message, resp.StatusCode, resp.Headers, result))
+	}
 	if err != nil {
 		return "", err
 	}
 	authData, err := m.extractAuthData(result)
 	if err != nil {
 		return "", err
-	}
-
-	if resp.StatusCode >= 400 {
-		return "", errors.NewAuthenticationException(m.extractErrorMessage(result), 0, nil)
 	}
 
 	token, ok := authData["token"].(string)

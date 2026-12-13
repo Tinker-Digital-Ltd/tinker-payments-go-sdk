@@ -9,6 +9,8 @@ type InvoiceEventDataDto struct {
 	SubscriptionID string
 	CreatedAt      string
 	PaidAt         *string
+
+	ExternalCustomerID *string
 }
 
 func NewInvoiceEventDataDto(data map[string]interface{}) *InvoiceEventDataDto {
@@ -39,6 +41,7 @@ func NewInvoiceEventDataDto(data map[string]interface{}) *InvoiceEventDataDto {
 	if paidAt, ok := data["paid_at"].(string); ok {
 		dto.PaidAt = &paidAt
 	}
+	dto.ExternalCustomerID = optionalString(data, "external_customer_id")
 	return dto
 }
 
@@ -49,6 +52,9 @@ func (dto *InvoiceEventDataDto) ToMap() map[string]interface{} {
 	}
 	if dto.PaidAt != nil {
 		result["paid_at"] = *dto.PaidAt
+	}
+	if dto.ExternalCustomerID != nil {
+		result["external_customer_id"] = *dto.ExternalCustomerID
 	}
 	return result
 }

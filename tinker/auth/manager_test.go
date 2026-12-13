@@ -2,10 +2,12 @@ package auth
 
 import (
 	"encoding/json"
+	stderrors "errors"
 	"testing"
 	"time"
 
 	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/config"
+	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/errors"
 	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/http"
 )
 
@@ -43,7 +45,22 @@ func TestManager_tokenValid(t *testing.T) {
 	}
 }
 
+func TestManager_TokenFailureKeepsResponse(t *testing.T) {
+	cfg := config.NewConfiguration("public-key", "secret-key")
+	for _, body := range []string{`{"success":false,"error":{"code":"RATE_LIMITED","message":"Slow down"}}`, `<html>`} {
+		manager := NewManager(cfg, &mockHttpClient{status: 429, body: body})
+		_, err := manager.Token()
+		var authErr *errors.AuthenticationException
+		var apiErr *errors.ApiException
+		if !stderrors.As(err, &authErr) || !stderrors.As(err, &apiErr) || apiErr.HTTPStatus != 429 {
+			t.Fatalf("unexpected error %#v", err)
+		}
+	}
+}
+
 type mockHttpClient struct {
+	status   int
+	body     string
 	response map[string]interface{}
 	err      error
 }
@@ -60,6 +77,9 @@ func (m *mockHttpClient) Post(url string, headers map[string]string, body []byte
 	if m.response != nil {
 		bodyBytes, _ := json.Marshal(m.response)
 		responseBody = string(bodyBytes)
+	}
+	if m.status != 0 {
+		return http.NewResponse(m.status, []byte(m.body), nil), nil
 	}
 	return http.NewResponse(200, []byte(responseBody), nil), nil
 }

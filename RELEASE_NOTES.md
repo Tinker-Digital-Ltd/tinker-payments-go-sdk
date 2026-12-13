@@ -11,6 +11,10 @@
 - Optional `Country` on initiate and subscription create, `CustomerName` on initiate; `Country` on query, callback and `payment.*` webhook data and on `PaymentDetail`.
 - **Breaking:** `Transactions().Capabilities` returns `*model.PaymentCapabilities` (`Providers`), the shape of the API `data` object, not a slice.
 - Payment status adds `authorised`, `blocked` and `expired`.
+- `RefundCapability.AmountDecimals`; dispute `AmountExponent`; more `PaymentDetail` fields; payment, subscription and invoice webhook data add the remaining contract fields.
+- **Breaking:** `CreateSubscriptionPlanRequestDto.IsActive` is `*bool`. Unset is no longer sent as `false`: create defaults to active and update keeps the current value.
+- An empty initiate `Gateway` is omitted.
+- Token request failures carry an `*errors.ApiException` with status, code and `RetryAfter`.
 
 # v0.10.0 — Gateway standard
 

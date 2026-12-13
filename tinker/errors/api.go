@@ -1,5 +1,7 @@
 package errors
 
+import "net/http"
+
 type ApiException struct {
 	Details      map[string]interface{}
 	HTTPStatus   int
@@ -29,4 +31,21 @@ func NewApiException(message string, code int) *ApiException {
 		Message: message,
 		Code:    code,
 	}
+}
+
+func NewResponseException(message string, status int, headers http.Header, body map[string]interface{}) *ApiException {
+	e := NewApiException(message, 0)
+	e.Details = body
+	e.HTTPStatus = status
+	e.RequestID = headers.Get("X-Request-ID")
+	e.RetryAfter = headers.Get("Retry-After")
+	if detail, ok := body["error"].(map[string]interface{}); ok {
+		e.ErrorCode, _ = detail["code"].(string)
+		e.ProviderCode, _ = detail["provider_code"].(string)
+		e.Outcome, _ = detail["outcome"].(string)
+		if id, ok := detail["request_id"].(string); ok && id != "" {
+			e.RequestID = id
+		}
+	}
+	return e
 }

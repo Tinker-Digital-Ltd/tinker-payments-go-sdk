@@ -183,3 +183,15 @@ func TestLifecycleRejectsInvalidValues(t *testing.T) {
 		t.Fatal("invalid values reached transport")
 	}
 }
+
+func TestRefundDetailContractFields(t *testing.T) {
+	var result model.RefundResult
+	raw := `{"payment":{"app_id":"a","channel":"card","paid_at":"p","metadata":{"k":"v"},"refund_capability":{"amount_decimals":3}}}`
+	if err := json.Unmarshal([]byte(raw), &result); err != nil {
+		t.Fatal(err)
+	}
+	p := result.Payment
+	if p.AppID != "a" || p.Channel != "card" || *p.PaidAt != "p" || p.Metadata["k"] != "v" || *p.RefundCapability.AmountDecimals != 3 {
+		t.Fatalf("unexpected payment %+v", p)
+	}
+}

@@ -95,3 +95,29 @@ func TestEvent_IsSettlementEvent(t *testing.T) {
 		t.Error("IsSettlementEvent() should return false for non-settlement source")
 	}
 }
+
+func TestNewEvent_ContractFields(t *testing.T) {
+	event := func(source, eventType string, data map[string]interface{}) *Event {
+		e, err := NewEvent(map[string]interface{}{"source": source, "type": eventType, "data": data})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e
+	}
+	dispute := event("dispute", "dispute.opened", map[string]interface{}{"amount_minor": 1500.0, "amount_exponent": 3.0}).DisputeData()
+	if *dispute.AmountMinor != 1500 || *dispute.AmountExponent != 3 {
+		t.Fatal("dispute amount")
+	}
+	payment := event("payment", "payment.updated", map[string]interface{}{"observation_id": "o", "attempt_id": "a", "operation_id": "p", "refunded_minor": 5.0, "chargeback": true}).PaymentData()
+	if *payment.ObservationID != "o" || *payment.AttemptID != "a" || *payment.OperationID != "p" || *payment.RefundedMinor != 5 || !*payment.Chargeback {
+		t.Fatal("payment fields")
+	}
+	sub := event("subscription", "subscription.renewed", map[string]interface{}{"quantity": 2.0, "unit_amount_minor": 2500.0, "billing_status": "trialing", "trial_ends_at": "t"}).SubscriptionData()
+	if *sub.Quantity != 2 || *sub.UnitAmountMinor != 2500 || *sub.BillingStatus != "trialing" || *sub.TrialEndsAt != "t" {
+		t.Fatal("subscription fields")
+	}
+	invoice := event("invoice", "invoice.paid", map[string]interface{}{"external_customer_id": "c"}).InvoiceData()
+	if *invoice.ExternalCustomerID != "c" || invoice.ToMap()["external_customer_id"] != "c" {
+		t.Fatal("invoice customer")
+	}
+}

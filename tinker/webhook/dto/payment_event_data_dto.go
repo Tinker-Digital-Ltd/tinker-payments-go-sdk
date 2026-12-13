@@ -19,6 +19,12 @@ type PaymentEventDataDto struct {
 	ExternalCustomerID *string
 	RefundedAmount     *float64
 	Refund             *PaymentEventRefund
+
+	ObservationID *string
+	AttemptID     *string
+	OperationID   *string
+	RefundedMinor *int64
+	Chargeback    *bool
 }
 
 type PaymentEventRefund struct {
@@ -75,6 +81,13 @@ func NewPaymentEventDataDto(data map[string]interface{}) *PaymentEventDataDto {
 
 	dto.SubscriptionID = optionalString(data, "subscription_id")
 	dto.ExternalCustomerID = optionalString(data, "external_customer_id")
+	dto.ObservationID = optionalString(data, "observation_id")
+	dto.AttemptID = optionalString(data, "attempt_id")
+	dto.OperationID = optionalString(data, "operation_id")
+	dto.RefundedMinor = optionalInt(data, "refunded_minor")
+	if chargeback, ok := data["chargeback"].(bool); ok {
+		dto.Chargeback = &chargeback
+	}
 
 	if refunded, ok := data["refunded_amount"].(float64); ok {
 		dto.RefundedAmount = &refunded
@@ -121,6 +134,17 @@ func (dto *PaymentEventDataDto) ToMap() map[string]interface{} {
 	}
 	if dto.ExternalCustomerID != nil {
 		result["external_customer_id"] = *dto.ExternalCustomerID
+	}
+	for key, value := range map[string]*string{"observation_id": dto.ObservationID, "attempt_id": dto.AttemptID, "operation_id": dto.OperationID} {
+		if value != nil {
+			result[key] = *value
+		}
+	}
+	if dto.RefundedMinor != nil {
+		result["refunded_minor"] = *dto.RefundedMinor
+	}
+	if dto.Chargeback != nil {
+		result["chargeback"] = *dto.Chargeback
 	}
 	return result
 }

@@ -2,7 +2,6 @@ package api
 
 import (
 	"encoding/json"
-	nethttp "net/http"
 	"strings"
 
 	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/auth"
@@ -119,19 +118,7 @@ func (bm *BaseManager) extractErrorMessage(result map[string]interface{}) string
 }
 
 func (bm *BaseManager) apiError(resp *http.Response, result map[string]interface{}) error {
-	e := errors.NewApiException(bm.extractErrorMessage(result), 0)
-	e.Details = result
-	e.HTTPStatus = resp.StatusCode
-	e.RequestID = nethttp.Header(resp.Headers).Get("X-Request-ID")
-	e.RetryAfter = nethttp.Header(resp.Headers).Get("Retry-After")
-	if detail, ok := result["error"].(map[string]interface{}); ok {
-		e.ErrorCode, _ = detail["code"].(string)
-		e.ProviderCode, _ = detail["provider_code"].(string)
-		e.Outcome, _ = detail["outcome"].(string)
-		if id, ok := detail["request_id"].(string); ok && id != "" {
-			e.RequestID = id
-		}
-	}
+	e := errors.NewResponseException(bm.extractErrorMessage(result), resp.StatusCode, resp.Headers, result)
 	if e.ErrorCode == errors.FeatureNotSupportedCode {
 		return featureNotSupported(e)
 	}

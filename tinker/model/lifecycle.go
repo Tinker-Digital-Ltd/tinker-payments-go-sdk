@@ -75,6 +75,7 @@ type RefundCapability struct {
 	ReviewRequired    bool     `json:"review_required"`
 	Execution         string   `json:"execution"`
 	PartialExecution  string   `json:"partial_execution,omitempty"`
+	AmountDecimals    *int     `json:"amount_decimals,omitempty"`
 	UnavailableReason *string  `json:"unavailable_reason,omitempty"`
 }
 
@@ -104,6 +105,17 @@ type PaymentDetail struct {
 	RefundableAmount  *float64          `json:"refundable_amount,omitempty"`
 	RefundCapability  *RefundCapability `json:"refund_capability,omitempty"`
 	Refunds           []Refund          `json:"refunds,omitempty"`
+
+	AppID         string                 `json:"app_id,omitempty"`
+	Channel       string                 `json:"channel,omitempty"`
+	CustomerEmail string                 `json:"customer_email,omitempty"`
+	CustomerPhone string                 `json:"customer_phone,omitempty"`
+	ReturnURL     string                 `json:"return_url,omitempty"`
+	Metadata      map[string]interface{} `json:"metadata,omitempty"`
+	Environment   string                 `json:"environment,omitempty"`
+	PaidAt        *string                `json:"paid_at,omitempty"`
+	CreatedAt     string                 `json:"created_at,omitempty"`
+	UpdatedAt     string                 `json:"updated_at,omitempty"`
 }
 
 type PayoutMethod struct {

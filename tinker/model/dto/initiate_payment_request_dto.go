@@ -27,11 +27,13 @@ func (dto *InitiatePaymentRequestDto) ToMap() map[string]interface{} {
 	payload := map[string]interface{}{
 		"amount":            dto.Amount,
 		"currency":          dto.Currency,
-		"gateway":           string(dto.Gateway),
 		"merchantReference": dto.MerchantReference,
 		"returnUrl":         dto.ReturnURL,
 	}
 
+	if dto.Gateway != "" {
+		payload["gateway"] = string(dto.Gateway)
+	}
 	if dto.CustomerPhone != nil {
 		payload["customerPhone"] = *dto.CustomerPhone
 	}

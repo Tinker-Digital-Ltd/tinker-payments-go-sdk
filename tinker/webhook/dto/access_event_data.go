@@ -7,6 +7,14 @@ func optionalString(data map[string]interface{}, key string) *string {
 	return nil
 }
 
+func optionalInt(data map[string]interface{}, key string) *int64 {
+	if value, ok := data[key].(float64); ok {
+		n := int64(value)
+		return &n
+	}
+	return nil
+}
+
 func stringList(value interface{}) []string {
 	items, _ := value.([]interface{})
 	out := make([]string, 0, len(items))

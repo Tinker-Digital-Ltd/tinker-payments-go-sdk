@@ -43,7 +43,7 @@ func newPlanManager() (*SubscriptionManager, *planHTTP) {
 
 func TestSubscriptionManager_UpdatePlan(t *testing.T) {
 	manager, client := newPlanManager()
-	plan := &dto.CreateSubscriptionPlanRequestDto{Name: "Pro", Amount: 10, Currency: "EUR", Intervals: []string{"monthly"}, IsActive: true}
+	plan := &dto.CreateSubscriptionPlanRequestDto{Name: "Pro", Amount: 10, Currency: "EUR", Intervals: []string{"monthly"}}
 	if _, err := manager.UpdatePlan("plan-1", plan); err != nil {
 		t.Fatal(err)
 	}
@@ -109,5 +109,17 @@ func TestSubscriptionManager_CreateSendsReturnURL(t *testing.T) {
 	_, err := manager.Create(&dto.CreateSubscriptionRequestDto{PlanID: "p", Gateway: "paystack", Customer: &dto.SubscriptionCustomerDto{ExternalCustomerID: "c", Name: "n"}, ReturnURL: &returnURL})
 	if err != nil || client.body["return_url"] != returnURL {
 		t.Fatalf("return_url missing: %v %v", err, client.body)
+	}
+}
+
+func TestCreatePlanRequestDto_IsActive(t *testing.T) {
+	plan := &dto.CreateSubscriptionPlanRequestDto{Name: "Pro"}
+	if _, ok := plan.ToMap()["is_active"]; ok {
+		t.Fatal("unset is_active must be omitted")
+	}
+	inactive := false
+	plan.IsActive = &inactive
+	if plan.ToMap()["is_active"] != false {
+		t.Fatal("is_active false missing")
 	}
 }

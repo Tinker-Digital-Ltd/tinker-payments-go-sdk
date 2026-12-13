@@ -6,7 +6,7 @@ type CreateSubscriptionPlanRequestDto struct {
 	Currency     string
 	Intervals    []string
 	Description  string
-	IsActive     bool
+	IsActive     *bool
 	FeaturesJSON map[string]interface{}
 }
 
@@ -17,7 +17,9 @@ func (dto *CreateSubscriptionPlanRequestDto) ToMap() map[string]interface{} {
 		"amount":      dto.Amount,
 		"currency":    dto.Currency,
 		"intervals":   dto.Intervals,
-		"is_active":   dto.IsActive,
+	}
+	if dto.IsActive != nil {
+		m["is_active"] = *dto.IsActive
 	}
 	if dto.FeaturesJSON != nil {
 		m["features_json"] = dto.FeaturesJSON

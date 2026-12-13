@@ -27,6 +27,10 @@ type SubscriptionEventDataDto struct {
 	OriginalTransactionID   *string
 	PreviousProductID       *string
 	PreviousExpirationAt    *string
+	Quantity                *int64
+	UnitAmountMinor         *int64
+	BillingStatus           *string
+	TrialEndsAt             *string
 }
 
 func NewSubscriptionEventDataDto(data map[string]interface{}) *SubscriptionEventDataDto {
@@ -82,6 +86,10 @@ func NewSubscriptionEventDataDto(data map[string]interface{}) *SubscriptionEvent
 	dto.OriginalTransactionID = optionalString(data, "original_transaction_id")
 	dto.PreviousProductID = optionalString(data, "previous_product_id")
 	dto.PreviousExpirationAt = optionalString(data, "previous_expiration_at")
+	dto.Quantity = optionalInt(data, "quantity")
+	dto.UnitAmountMinor = optionalInt(data, "unit_amount_minor")
+	dto.BillingStatus = optionalString(data, "billing_status")
+	dto.TrialEndsAt = optionalString(data, "trial_ends_at")
 	return dto
 }
 
@@ -102,13 +110,19 @@ func (dto *SubscriptionEventDataDto) ToMap() map[string]interface{} {
 	if dto.ReactivatedAt != nil {
 		result["reactivated_at"] = *dto.ReactivatedAt
 	}
-	for key, value := range map[string]*string{"product_id": dto.ProductID, "store": dto.Store, "period_type": dto.PeriodType, "expiration_at": dto.ExpirationAt, "grace_period_expiration_at": dto.GracePeriodExpirationAt, "external_customer_id": dto.ExternalCustomerID, "cancel_reason": dto.CancelReason, "expiration_reason": dto.ExpirationReason, "environment": dto.Environment, "presented_offering_id": dto.PresentedOfferingID, "transaction_id": dto.TransactionID, "original_transaction_id": dto.OriginalTransactionID, "previous_product_id": dto.PreviousProductID, "previous_expiration_at": dto.PreviousExpirationAt} {
+	for key, value := range map[string]*string{"product_id": dto.ProductID, "store": dto.Store, "period_type": dto.PeriodType, "expiration_at": dto.ExpirationAt, "grace_period_expiration_at": dto.GracePeriodExpirationAt, "external_customer_id": dto.ExternalCustomerID, "cancel_reason": dto.CancelReason, "expiration_reason": dto.ExpirationReason, "environment": dto.Environment, "presented_offering_id": dto.PresentedOfferingID, "transaction_id": dto.TransactionID, "original_transaction_id": dto.OriginalTransactionID, "previous_product_id": dto.PreviousProductID, "previous_expiration_at": dto.PreviousExpirationAt, "billing_status": dto.BillingStatus, "trial_ends_at": dto.TrialEndsAt} {
 		if value != nil {
 			result[key] = *value
 		}
 	}
 	if dto.EntitlementIDs != nil {
 		result["entitlement_ids"] = dto.EntitlementIDs
+	}
+	if dto.Quantity != nil {
+		result["quantity"] = *dto.Quantity
+	}
+	if dto.UnitAmountMinor != nil {
+		result["unit_amount_minor"] = *dto.UnitAmountMinor
 	}
 	return result
 }
