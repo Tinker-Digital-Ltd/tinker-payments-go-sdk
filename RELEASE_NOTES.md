@@ -1,6 +1,5 @@
-# Unreleased
+# v0.11.0 — Backend alignment
 
-- Requires the next backend release.
 - A promotional grant with neither `Duration` nor `EndTime` sends `lifetime: true`; the API now rejects an empty body.
 - `Subscriptions().List` takes optional `SubscriptionListOptions` (`Limit`, `Status`); `Products().List` takes `ProductListOptions` (`Limit`, `Type`).
 - `RefundCapability.AmountDecimals`; dispute `AmountExponent`; more `PaymentDetail` fields; payment, subscription and invoice webhook data add the remaining contract fields.
