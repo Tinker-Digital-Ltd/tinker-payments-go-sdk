@@ -1,6 +1,8 @@
 # Unreleased
 
 - Requires the next backend release.
+- A promotional grant with neither `Duration` nor `EndTime` sends `lifetime: true`; the API now rejects an empty body.
+- `Subscriptions().List` takes optional `SubscriptionListOptions` (`Limit`, `Status`); `Products().List` takes `ProductListOptions` (`Limit`, `Type`).
 - `RefundCapability.AmountDecimals`; dispute `AmountExponent`; more `PaymentDetail` fields; payment, subscription and invoice webhook data add the remaining contract fields.
 - **Breaking:** `CreateSubscriptionPlanRequestDto.IsActive` is `*bool`. Unset is no longer sent as `false`: create defaults to active and update keeps the current value.
 - `ApiException.ErrorDetails` is the API `error.details`; `Details` (the whole body) is deprecated.

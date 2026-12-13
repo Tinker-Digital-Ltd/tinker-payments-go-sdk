@@ -69,6 +69,14 @@ func TestAccessManagers(t *testing.T) {
 		{"integrations put", func() error { _, e := integrations.Put("slack", body); return e }, "PUT", "merchant/integrations/slack", true},
 		{"integrations delete", func() error { _, e := integrations.Delete("slack"); return e }, "DELETE", "merchant/integrations/slack", false},
 		{"integrations test", func() error { _, e := integrations.Test("slack"); return e }, "POST", "merchant/integrations/slack/test", false},
+		{"products filtered", func() error {
+			_, e := products.List(ProductListOptions{Limit: 5, Type: "one_time"})
+			return e
+		}, "GET", "merchant/products?limit=5&type=one_time", false},
+		{"subscriptions filtered", func() error {
+			_, e := subs.List("", "", SubscriptionListOptions{Limit: 500, Status: "active"})
+			return e
+		}, "GET", "merchant/subscriptions?limit=500&status=active", false},
 		{"renewal prompts", func() error { _, e := subs.ListRenewalPrompts("sub_1", 0, 0); return e }, "GET", "merchant/subscriptions/renewal_prompts?subscription_id=sub_1", false},
 		{"renewal prompts paged", func() error { _, e := subs.ListRenewalPrompts("sub_1", 2, 50); return e }, "GET", "merchant/subscriptions/renewal_prompts?page=2&page_size=50&subscription_id=sub_1", false},
 		{"renewal prompts all", func() error { _, e := subs.ListRenewalPrompts("", 0, 0); return e }, "GET", "merchant/subscriptions/renewal_prompts", false},
@@ -94,7 +102,7 @@ func TestPromotionalGrantBody(t *testing.T) {
 	for _, c := range []struct {
 		grant PromotionalGrant
 		key   string
-	}{{PromotionalGrant{Duration: "P7D"}, "duration"}, {PromotionalGrant{EndTime: "2030-01-01T00:00:00Z"}, "end_time"}} {
+	}{{PromotionalGrant{Duration: "P7D"}, "duration"}, {PromotionalGrant{EndTime: "2030-01-01T00:00:00Z"}, "end_time"}, {PromotionalGrant{}, "lifetime"}} {
 		if _, err := customers.GrantPromotionalEntitlement("u1", "pro", c.grant); err != nil {
 			t.Fatal(err)
 		}

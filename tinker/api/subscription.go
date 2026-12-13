@@ -28,7 +28,13 @@ func (sm *SubscriptionManager) Create(request *dto.CreateSubscriptionRequestDto)
 	return sm.request("POST", config.SUBSCRIPTION_BASE_PATH, request.ToMap())
 }
 
-func (sm *SubscriptionManager) List(planID, externalCustomerID string) ([]map[string]interface{}, error) {
+// SubscriptionListOptions filters Subscriptions().List; zero values are not sent.
+type SubscriptionListOptions struct {
+	Limit  int
+	Status string
+}
+
+func (sm *SubscriptionManager) List(planID, externalCustomerID string, options ...SubscriptionListOptions) ([]map[string]interface{}, error) {
 	endpoint := config.SUBSCRIPTION_BASE_PATH
 	q := url.Values{}
 	if planID != "" {
@@ -36,6 +42,14 @@ func (sm *SubscriptionManager) List(planID, externalCustomerID string) ([]map[st
 	}
 	if externalCustomerID != "" {
 		q.Add("external_customer_id", externalCustomerID)
+	}
+	for _, o := range options {
+		if o.Limit != 0 {
+			q.Set("limit", strconv.Itoa(o.Limit))
+		}
+		if o.Status != "" {
+			q.Set("status", o.Status)
+		}
 	}
 	if len(q) > 0 {
 		endpoint += "?" + q.Encode()

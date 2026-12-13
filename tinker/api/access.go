@@ -62,7 +62,7 @@ func (m *CustomerManager) GetEntitlement(id, identifier string) (Body, error) {
 	return m.request("GET", customerPath(id, "/entitlements/"+url.PathEscape(identifier)), nil)
 }
 
-// PromotionalGrant sets Duration or EndTime, not both; both empty grants access until revoked. EndTime is RFC3339.
+// PromotionalGrant sets Duration or EndTime, not both; both empty sends lifetime: true, access until revoked. EndTime is RFC3339.
 type PromotionalGrant struct {
 	Duration string
 	EndTime  string
@@ -75,6 +75,9 @@ func (m *CustomerManager) GrantPromotionalEntitlement(id, identifier string, gra
 	}
 	if grant.EndTime != "" {
 		body["end_time"] = grant.EndTime
+	}
+	if len(body) == 0 {
+		body["lifetime"] = true
 	}
 	return m.request("POST", customerPath(id, "/entitlements/"+url.PathEscape(identifier)+"/promotional"), body)
 }
@@ -151,8 +154,27 @@ func NewProductManager(cfg *config.Configuration, httpClient http.Client, authMa
 	return &ProductManager{BaseManager: NewBaseManager(cfg, httpClient, authManager)}
 }
 
-func (m *ProductManager) List() ([]Body, error) {
-	return listOf(m.request("GET", config.PRODUCTS_PATH, nil))
+// ProductListOptions filters Products().List; zero values are not sent.
+type ProductListOptions struct {
+	Limit int
+	Type  string
+}
+
+func (m *ProductManager) List(options ...ProductListOptions) ([]Body, error) {
+	q := url.Values{}
+	for _, o := range options {
+		if o.Limit != 0 {
+			q.Set("limit", strconv.Itoa(o.Limit))
+		}
+		if o.Type != "" {
+			q.Set("type", o.Type)
+		}
+	}
+	endpoint := config.PRODUCTS_PATH
+	if len(q) > 0 {
+		endpoint += "?" + q.Encode()
+	}
+	return listOf(m.request("GET", endpoint, nil))
 }
 
 func (m *ProductManager) Create(body Body) (Body, error) {

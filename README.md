@@ -154,6 +154,7 @@ sub, _ := subs.Create(&dto.CreateSubscriptionRequestDto{
     Customer: &dto.SubscriptionCustomerDto{ExternalCustomerID: "cust_123", Name: "Jane Doe", Email: &email},
 })
 subs.List("plan_123", "cust_123") // both optional ("")
+subs.List("", "", api.SubscriptionListOptions{Limit: 50, Status: "active"}) // Limit 1-500; without it all are returned
 subs.UpdatePlan("plan_123", &dto.CreateSubscriptionPlanRequestDto{Name: "Pro", Amount: 10, Currency: "EUR", Intervals: []string{"monthly"}})
 subs.DeletePlan("plan_123")
 subs.ListInvoices("sub_123", 1, 25) // all arguments optional ("" or 0)
@@ -243,7 +244,7 @@ customer, _ := customers.GetCustomer("cust_123")
 pro, _ := customers.GetEntitlement("cust_123", "pro")
 if pro["is_active"] == true { /* grant access */ }
 
-customers.GrantPromotionalEntitlement("cust_123", "pro", api.PromotionalGrant{Duration: "P1W"}) // or EndTime: RFC3339, not both; neither grants access until revoked
+customers.GrantPromotionalEntitlement("cust_123", "pro", api.PromotionalGrant{Duration: "P1W"}) // or EndTime: RFC3339, not both; neither sends lifetime: true, access until revoked
 customers.RevokePromotionalEntitlements("cust_123", "pro")
 customers.Alias("cust_123", "anon_456")
 customers.Transfer("anon_456", "cust_123")
@@ -258,6 +259,7 @@ Catalogue and reporting:
 pro, _ := client.Entitlements().Create(api.Body{"identifier": "pro", "display_name": "Pro"})
 client.Entitlements().AttachProducts(pro["id"].(string), []string{productID}) // also DetachProducts, List, Get, Update, Delete
 client.Products().Create(api.Body{"name": "Credit pack", "price": 5, "currency": "USD", "access_period": "P30D"}) // List, Get, Update
+client.Products().List(api.ProductListOptions{Limit: 50, Type: "one_time"}) // or "subscription"; Limit 1-500
 client.Offerings().Create(api.Body{"identifier": "default", "is_current": true, "packages": []api.Body{{"identifier": "monthly", "product_id": productID}}}) // List, Get, Update, Delete
 client.Experiments().Create(api.Body{"name": "Price test", "control_offering_id": a, "treatment_offering_id": b}) // List, Get, Stop; an experiment's offering IDs are nil once the offering is deleted, and results include revenue_by_currency per variant
 client.Integrations().Put("slack", api.Body{"secret": webhookURL, "enabled": true}) // List, Delete, Test (kind: slack, segment, mixpanel)
