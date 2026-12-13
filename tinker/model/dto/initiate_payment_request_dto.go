@@ -56,13 +56,13 @@ func (dto *InitiatePaymentRequestDto) ToMap() map[string]interface{} {
 		payload["paymentMethod"] = *dto.PaymentMethod
 	}
 	if dto.ProductID != nil {
-		payload["productId"] = *dto.ProductID
+		payload["product_id"] = *dto.ProductID
 	}
 	if dto.ExternalCustomerID != nil {
-		payload["externalCustomerId"] = *dto.ExternalCustomerID
+		payload["external_customer_id"] = *dto.ExternalCustomerID
 	}
 	if dto.PresentedOfferingID != nil {
-		payload["presentedOfferingId"] = *dto.PresentedOfferingID
+		payload["presented_offering_id"] = *dto.PresentedOfferingID
 	}
 
 	return payload

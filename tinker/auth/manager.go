@@ -67,14 +67,11 @@ func (m *Manager) fetchToken() (string, error) {
 	}
 
 	result, err := resp.JSON()
-	if resp.StatusCode >= 400 {
+	authData := m.extractAuthData(result)
+	if resp.StatusCode >= 400 || result["success"] == false {
 		message := m.extractErrorMessage(result)
 		return "", errors.NewAuthenticationException(message, 0, errors.NewResponseException(message, resp.StatusCode, resp.Headers, result))
 	}
-	if err != nil {
-		return "", err
-	}
-	authData, err := m.extractAuthData(result)
 	if err != nil {
 		return "", err
 	}
@@ -94,25 +91,20 @@ func (m *Manager) fetchToken() (string, error) {
 	return m.token, nil
 }
 
-func (m *Manager) extractAuthData(result map[string]interface{}) (map[string]interface{}, error) {
+func (m *Manager) extractAuthData(result map[string]interface{}) map[string]interface{} {
 	if result != nil {
 		if meta, ok := result["meta"].(map[string]interface{}); ok {
 			m.lastMeta = model.NewApiMeta(meta)
 		}
-		if success, ok := result["success"].(bool); ok {
-			if !success {
-				return nil, errors.NewAuthenticationException(m.extractErrorMessage(result), 0, nil)
-			}
-			if data, ok := result["data"].(map[string]interface{}); ok {
-				return data, nil
-			}
-			return map[string]interface{}{}, nil
+		if _, ok := result["success"].(bool); ok {
+			data, _ := result["data"].(map[string]interface{})
+			return data
 		}
 	}
 	if result == nil {
-		return map[string]interface{}{}, nil
+		return map[string]interface{}{}
 	}
-	return result, nil
+	return result
 }
 
 func (m *Manager) extractErrorMessage(result map[string]interface{}) string {

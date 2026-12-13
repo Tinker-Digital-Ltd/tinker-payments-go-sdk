@@ -35,11 +35,11 @@ func NewApiException(message string, code int) *ApiException {
 
 func NewResponseException(message string, status int, headers http.Header, body map[string]interface{}) *ApiException {
 	e := NewApiException(message, 0)
-	e.Details = body
 	e.HTTPStatus = status
 	e.RequestID = headers.Get("X-Request-ID")
 	e.RetryAfter = headers.Get("Retry-After")
 	if detail, ok := body["error"].(map[string]interface{}); ok {
+		e.Details, _ = detail["details"].(map[string]interface{})
 		e.ErrorCode, _ = detail["code"].(string)
 		e.ProviderCode, _ = detail["provider_code"].(string)
 		e.Outcome, _ = detail["outcome"].(string)

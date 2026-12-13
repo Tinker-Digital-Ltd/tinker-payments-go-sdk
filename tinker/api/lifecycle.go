@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/errors"
 	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/model"
 )
 
@@ -15,7 +16,7 @@ func paymentPath(id string) string { return "merchant/payment/" + url.PathEscape
 func idempotencyHeaders(key string) (map[string]string, error) {
 	key = strings.TrimSpace(key)
 	if len(key) < 1 || len(key) > 255 {
-		return nil, fmt.Errorf("Idempotency-Key must contain 1 to 255 UTF-8 bytes")
+		return nil, errors.NewInvalidPayloadException("Idempotency-Key must contain 1 to 255 UTF-8 bytes", 0, nil)
 	}
 	return map[string]string{"Idempotency-Key": key}, nil
 }

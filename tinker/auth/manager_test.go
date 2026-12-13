@@ -47,12 +47,13 @@ func TestManager_tokenValid(t *testing.T) {
 
 func TestManager_TokenFailureKeepsResponse(t *testing.T) {
 	cfg := config.NewConfiguration("public-key", "secret-key")
-	for _, body := range []string{`{"success":false,"error":{"code":"RATE_LIMITED","message":"Slow down"}}`, `<html>`} {
-		manager := NewManager(cfg, &mockHttpClient{status: 429, body: body})
+	envelope := `{"success":false,"error":{"code":"RATE_LIMITED","message":"Slow down"}}`
+	for _, response := range []mockHttpClient{{status: 429, body: envelope}, {status: 429, body: `<html>`}, {status: 200, body: envelope}} {
+		manager := NewManager(cfg, &response)
 		_, err := manager.Token()
 		var authErr *errors.AuthenticationException
 		var apiErr *errors.ApiException
-		if !stderrors.As(err, &authErr) || !stderrors.As(err, &apiErr) || apiErr.HTTPStatus != 429 {
+		if !stderrors.As(err, &authErr) || !stderrors.As(err, &apiErr) || apiErr.HTTPStatus != response.status || (response.body == envelope && apiErr.ErrorCode != "RATE_LIMITED") {
 			t.Fatalf("unexpected error %#v", err)
 		}
 	}

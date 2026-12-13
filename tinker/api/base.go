@@ -67,7 +67,10 @@ func (bm *BaseManager) requestWithHeaders(method, endpoint string, data map[stri
 		return nil, err
 	}
 
-	result, err := resp.JSON()
+	var result map[string]interface{}
+	if len(resp.Body) > 0 {
+		result, err = resp.JSON()
+	}
 	if err != nil {
 		if resp.StatusCode >= 400 {
 			return nil, bm.apiError(resp, nil)
@@ -127,11 +130,9 @@ func (bm *BaseManager) apiError(resp *http.Response, result map[string]interface
 
 func featureNotSupported(e *errors.ApiException) error {
 	out := &errors.FeatureNotSupportedException{ApiException: e}
-	detail, _ := e.Details["error"].(map[string]interface{})
-	details, _ := detail["details"].(map[string]interface{})
-	out.Gateway, _ = details["gateway"].(string)
-	out.Feature, _ = details["feature"].(string)
-	alternatives, _ := details["alternatives"].([]interface{})
+	out.Gateway, _ = e.Details["gateway"].(string)
+	out.Feature, _ = e.Details["feature"].(string)
+	alternatives, _ := e.Details["alternatives"].([]interface{})
 	for _, item := range alternatives {
 		if name, ok := item.(string); ok {
 			out.Alternatives = append(out.Alternatives, name)

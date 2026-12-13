@@ -10,10 +10,18 @@ type Transaction struct {
 	InitiationData *dto.InitiationDataDto
 	QueryData      *dto.QueryDataDto
 	CallbackData   *dto.CallbackDataDto
+
+	// Set only while an initiation with the same Idempotency-Key is still processing.
+	OperationID     *string
+	ExecutionStatus *string
 }
 
 func NewTransaction(data map[string]interface{}) *Transaction {
 	txn := &Transaction{}
+	if execution, ok := data["execution_status"].(string); ok {
+		operation, _ := data["operation_id"].(string)
+		txn.OperationID, txn.ExecutionStatus = &operation, &execution
+	}
 	if _, hasPaymentRef := data["paymentReference"]; hasPaymentRef {
 		if _, hasID := data["id"]; !hasID {
 			txn.InitiationData = dto.NewInitiationDataDto(data)

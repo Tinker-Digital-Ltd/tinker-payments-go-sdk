@@ -15,6 +15,11 @@
 - **Breaking:** `CreateSubscriptionPlanRequestDto.IsActive` is `*bool`. Unset is no longer sent as `false`: create defaults to active and update keeps the current value.
 - An empty initiate `Gateway` is omitted.
 - Token request failures carry an `*errors.ApiException` with status, code and `RetryAfter`.
+- **Breaking:** `ApiException.Details` is the API `error.details`, not the whole body.
+- **Breaking:** an invalid `Idempotency-Key` returns `*errors.InvalidPayloadException`.
+- `Transaction.OperationID` and `ExecutionStatus` for an initiation still processing.
+- Initiate sends `product_id`, `external_customer_id` and `presented_offering_id`.
+- An empty success response is no longer an error.
 
 # v0.10.0 — Gateway standard
 
